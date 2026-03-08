@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Genially Timer Builder</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#111;
+color:white;
+padding:30px;
+}
+
+h1{
+margin-bottom:10px;
+}
+
+.panel{
+background:#1e1e1e;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+input,select{
+margin:5px;
+padding:5px;
+}
+
+button{
+padding:10px 20px;
+margin-top:10px;
+cursor:pointer;
+}
+
+textarea{
+width:100%;
+height:120px;
+margin-top:10px;
+}
+
+.preview{
+margin-top:20px;
+border:1px solid #444;
+height:160px;
+background:transparent;
+}
+
+.timer-container{
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.timer-box{
+
+width:320px;
+height:40px;
+
+border:3px solid #00ffff;
+border-radius:10px;
+
+overflow:hidden;
+margin-bottom:10px;
+}
+
+.bar{
+
+height:100%;
+width:100%;
+background:#00ffff;
+
+}
+
+.time{
+
+font-size:40px;
+color:#00ffff;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Genially Timer Builder</h1>
+
+<div id="editor" class="panel">
+
+Minutes
+<input id="min" type="number" value="1">
+
+Seconds
+<input id="sec" type="number" value="0">
+
+Color
+<input id="color" type="color" value="#00ffff">
+
+Font size
+<input id="size" type="number" value="40">
+
+Timer type
+<select id="type">
+<option value="bar">Bar</option>
+<option value="circle">Circle</option>
+<option value="segments">Segments</option>
+</select>
+
+<br>
+
+<button onclick="generate()">Generate Timer</button>
+
+<h3>Embed code for Genially</h3>
+
+<textarea id="code"></textarea>
+
+<h3>Preview</h3>
+
+<iframe id="preview" class="preview"></iframe>
+
+</div>
+
+<div id="timer" style="display:none">
+
+<div class="timer-container">
+
+<div class="timer-box" id="box">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="time" id="time">00:00</div>
+
+<audio id="endSound">
+<source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+</div>
+
+</div>
+
+<script>
+
+function params(){
+
+const url=new URL(window.location.href)
+
+return{
+min:parseInt(url.searchParams.get("min")),
+sec:parseInt(url.searchParams.get("sec")),
+color:url.searchParams.get("color"),
+size:url.searchParams.get("size")
+}
+
+}
+
+if(window.location.search){
+
+document.body.style.background="transparent"
+document.getElementById("editor").style.display="none"
+document.getElementById("timer").style.display="block"
+
+let p=params()
+
+let minutes=p.min||1
+let seconds=p.sec||0
+let color=p.color||"#00ffff"
+let size=p.size||40
+
+let total=minutes*60+seconds
+let time=total
+
+let bar=document.getElementById("bar")
+let label=document.getElementById("time")
+
+bar.style.background=color
+document.getElementById("box").style.borderColor=color
+
+label.style.color=color
+label.style.fontSize=size+"px"
+
+function update(){
+
+let m=Math.floor(time/60)
+let s=time%60
+
+label.innerHTML=
+String(m).padStart(2,'0')+
+":"+
+String(s).padStart(2,'0')
+
+let percent=time/total*100
+
+bar.style.width=percent+"%"
+
+if(time<=0){
+
+document.getElementById("endSound").play()
+clearInterval(timer)
+
+}
+
+time--
+
+}
+
+update()
+
+let timer=setInterval(update,1000)
+
+}
+
+function generate(){
+
+let min=document.getElementById("min").value
+let sec=document.getElementById("sec").value
+let color=document.getElementById("color").value
+let size=document.getElementById("size").value
+
+let url=
+window.location.href.split("?")[0]
++"?min="+min
++"&sec="+sec
++"&color="+encodeURIComponent(color)
++"&size="+size
+
+let iframe=
+'<iframe src="'+url+'" width="340" height="150" frameborder="0"></iframe>'
+
+document.getElementById("code").value=iframe
+document.getElementById("preview").src=url
+
+}
+
+</script>
+
+</body>
+</html>
